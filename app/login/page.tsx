@@ -236,7 +236,7 @@ export default function LoginPage() {
                     <span className="text-xs font-semibold text-slate-700 group-hover:text-indigo-700">aadiltaitech@gmail.com</span>
                     <span className="block text-[10px] text-slate-400">Password: Aadil@705</span>
                   </div>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-semibold">ADMIN</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">MEMBER</span>
                 </button>
                 <button
                   type="button"
