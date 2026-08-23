@@ -1,0 +1,142 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useEffect } from "react";
+import { AppShell } from "@/components/app-shell";
+import { SegmentedBar } from "@/components/segmented-bar";
+import { TaskBoard } from "@/components/task-board";
+import {
+  ChevronLeftIcon,
+  FolderIcon,
+  AlertCircleIcon,
+} from "@/components/icons";
+import { useAppDispatch, useAppSelector } from "@/store";
+import { useRequireSession } from "@/store/hooks";
+import { fetchProject } from "@/store/slices/projectsSlice";
+
+export default function ProjectDetailPage() {
+  const dispatch = useAppDispatch();
+  const { user, initializing } = useRequireSession();
+  const params = useParams<{ id: string }>();
+  const projectId = typeof params.id === "string" ? params.id : "";
+
+  const project = useAppSelector((state) => state.projects.current);
+  const status = useAppSelector((state) => state.projects.status);
+
+  useEffect(() => {
+    if (!user || !projectId) return;
+    dispatch(fetchProject(projectId));
+  }, [user, projectId, dispatch]);
+
+  if (initializing || !user) {
+    return (
+      <AppShell>
+        <div className="flex flex-1 items-center justify-center py-32">
+          <div className="flex flex-col items-center gap-3">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+            <span className="text-sm font-medium text-slate-500">Loading project...</span>
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell>
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Top Breadcrumb navigation */}
+        <div className="flex items-center gap-2 text-xs text-slate-500">
+          <Link
+            href="/projects"
+            className="flex items-center gap-1 hover:text-slate-900 transition-colors"
+          >
+            <ChevronLeftIcon size={14} />
+            <span>Projects</span>
+          </Link>
+          <span>/</span>
+          <span className="text-slate-900 font-semibold truncate max-w-xs">
+            {project?.name || "Project Details"}
+          </span>
+        </div>
+
+        {!project ? (
+          status === "failed" ? (
+            <div className="glass-card flex flex-col items-center justify-center p-12 text-center">
+              <AlertCircleIcon size={36} className="text-rose-600 mb-3" />
+              <h2 className="text-lg font-bold text-slate-900">Project Not Found</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                This project may have been deleted or you do not have permission to view it.
+              </p>
+              <Link href="/projects" className="btn btn-secondary mt-6 text-xs">
+                Back to Workspace
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-1 items-center justify-center py-20">
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+            </div>
+          )
+        ) : (
+          <>
+            {/* Project Hero Header Card */}
+            <div className="glass-card p-6 sm:p-8 space-y-6 bg-white border-slate-200">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-200">
+                      <FolderIcon size={16} />
+                    </span>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+                      Active Project
+                    </span>
+                  </div>
+                  <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    {project.name}
+                  </h1>
+                  {project.description && (
+                    <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
+                      {project.description}
+                    </p>
+                  )}
+                </div>
+
+                {/* Progress Metric Box */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 lg:min-w-[320px]">
+                  <div className="flex-1 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-500 font-medium">Overall Progress</span>
+                      <span className="text-sm font-bold text-slate-900">
+                        {project.progress.progressPercentage}%
+                      </span>
+                    </div>
+                    <SegmentedBar
+                      value={project.progress.progressPercentage}
+                      tone={
+                        project.progress.progressPercentage === 100
+                          ? "good"
+                          : "indigo"
+                      }
+                    />
+                    <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                      <span>{project.progress.totalTasks} Tasks</span>
+                      <span>{project.progress.inProgressTasks} Active</span>
+                      <span className="text-emerald-600 font-semibold">
+                        {project.progress.completedTasks} Done
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive Kanban Board */}
+            <div className="pt-2">
+              <TaskBoard projectId={projectId} isAdmin={user.role === "ADMIN"} />
+            </div>
+          </>
+        )}
+      </div>
+    </AppShell>
+  );
+}
