@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TaskFlow - Frontend
 
-## Getting Started
+This is the frontend client for **TaskFlow**, a beautiful and interactive project management tool designed for teams.
 
-First, run the development server:
+## Features
+- **Interactive Kanban Board:** Full Drag and Drop support using `@hello-pangea/dnd`
+- **Role-Based Access Control:** Separate views and permissions for Admins and Members
+- **Real-time Deadline Tracking:** Overdue notifications and visual timeline indicators
+- **Modern UI:** Built with Tailwind CSS, featuring glassmorphism, fluid animations, and a responsive design.
+- **State Management:** Redux Toolkit for seamless client-side state caching
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Tech Stack
+- **Framework:** Next.js (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
+- **State Management:** Redux Toolkit
+- **Icons:** Lucide React (Custom Components)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Prerequisites
+- Node.js (v18+)
+- TaskFlow Backend API running
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Installation & Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. **Environment Variables (.env provided):**
+   The `.env.local` (or `.env`) file is included in this submission. It is pre-configured to point to the local backend API.
+   
+   *(Expected variable: `NEXT_PUBLIC_API_URL=http://localhost:5000/api`)*
 
-To learn more about Next.js, take a look at the following resources:
+3. **Start Development Server:**
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+This project is configured to be deployed effortlessly on **Vercel**. 
+1. Import the repository into Vercel.
+2. Add your `NEXT_PUBLIC_API_URL` environment variable pointing to your production backend.
+3. Deploy! The included `.github/workflows/ci.yml` ensures all code builds successfully before deployment.
