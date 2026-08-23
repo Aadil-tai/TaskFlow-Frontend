@@ -78,7 +78,6 @@ export function TaskBoard({
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("MEDIUM");
   const [deadline, setDeadline] = useState("");
-  const [deadline, setDeadline] = useState("");
   const [assignedTo, setAssignedTo] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
