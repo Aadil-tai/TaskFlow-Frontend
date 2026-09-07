@@ -58,10 +58,10 @@ export function Modal({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full ${maxWidthClasses} bg-white border border-slate-200 p-6 shadow-2xl z-10 animate-fade-in rounded-2xl mb-8`}
+        className={`relative w-full ${maxWidthClasses} bg-white border border-slate-200 shadow-2xl z-10 animate-fade-in rounded-2xl flex flex-col max-h-[90dvh] sm:max-h-[85vh]`}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+        <div className="flex shrink-0 items-start justify-between gap-4 p-6 pb-4 border-b border-slate-100">
           <div>
             <h2 className="text-lg font-bold text-slate-900 tracking-tight">{title}</h2>
             {description && (
@@ -79,7 +79,7 @@ export function Modal({
         </div>
 
         {/* Content */}
-        <div className="mt-4">{children}</div>
+        <div className="overflow-y-auto p-6 pt-4">{children}</div>
       </div>
     </div>
   );
