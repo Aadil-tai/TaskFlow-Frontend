@@ -229,12 +229,12 @@ export default function LoginPage() {
               <div className="flex flex-col gap-2">
                 <button
                   type="button"
-                  onClick={() => { setEmail("aadiltaitech@gmail.com"); setPassword("Aadil@705"); }}
+                  onClick={() => { setEmail("aadiltaitest@gmail.com"); setPassword("aadiltaitest@gmail.com"); }}
                   className="flex items-center justify-between w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 hover:bg-indigo-50 hover:border-indigo-200 transition-colors text-left group"
                 >
                   <div>
-                    <span className="text-xs font-semibold text-slate-700 group-hover:text-indigo-700">aadiltaitech@gmail.com</span>
-                    <span className="block text-[10px] text-slate-400">Password: Aadil@705</span>
+                    <span className="text-xs font-semibold text-slate-700 group-hover:text-indigo-700">aadiltaitest@gmail.com</span>
+                    <span className="block text-[10px] text-slate-400">Password: aadiltaitest@gmail.com</span>
                   </div>
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">MEMBER</span>
                 </button>
