@@ -77,3 +77,12 @@ export interface DeadlineChange {
   changedBy: string;
   changedAt: string;
 }
+
+export interface ProjectMessage {
+  id: string;
+  projectId: string;
+  userId: string;
+  content: string;
+  createdAt: string;
+  user: CommentAuthor;
+}

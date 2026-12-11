@@ -10,11 +10,17 @@ import {
   ChevronLeftIcon,
   FolderIcon,
   AlertCircleIcon,
+  MessageSquareIcon,
 } from "@/components/icons";
+import { Avatar } from "@/components/ui/avatar";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { useRequireSession } from "@/store/hooks";
 import { addProjectMember, fetchProject, fetchProjectMembers } from "@/store/slices/projectsSlice";
+import { createProjectMessage, fetchProjectMessages, messageReceived } from "@/store/slices/messagesSlice";
+import { getAccessToken } from "@/lib/api";
+import { getSocket } from "@/lib/socket";
 import { fetchUsers } from "@/store/slices/usersSlice";
+import type { ProjectMessage } from "@/lib/types";
 
 export default function ProjectDetailPage() {
   const dispatch = useAppDispatch();
@@ -27,20 +33,38 @@ export default function ProjectDetailPage() {
   const projectMembers = useAppSelector((state) => state.projects.members);
 
   const users = useAppSelector((s)=>s.users.active);
+  const messages = useAppSelector((state) => (projectId ? state.messages.byProject[projectId] ?? [] : []));
 
   const[memberId,setMemberId] = useState("")
   const[memberMsg,setMemberMsg] = useState<string | null>(null);
   const [memberBusy,setMemberBusy] = useState(false);
+  const [messageBody, setMessageBody] = useState("");
+  const [messageBusy, setMessageBusy] = useState(false);
 
   useEffect(() => {
     if (!user || !projectId) return;
     dispatch(fetchProject(projectId));
     dispatch(fetchProjectMembers(projectId));
+    dispatch(fetchProjectMessages(projectId));
   }, [user, projectId, dispatch]);
 
   useEffect(()=>{
     if(user?.role === "ADMIN") dispatch(fetchUsers());
   },[user,dispatch])
+
+  useEffect(() => {
+    if (!user || !projectId) return;
+    const socket = getSocket();
+    socket.auth = { token: getAccessToken() };
+    socket.connect();
+    socket.emit("joinProject", projectId);
+    const onMessage = (msg: ProjectMessage) => { dispatch(messageReceived(msg)); };
+    socket.on("project:message", onMessage);
+    return () => {
+      socket.off("project:message", onMessage);
+      socket.disconnect();
+    };
+  }, [user, projectId, dispatch]);
 
   async function handleAddMember(e: FormEvent) {
     e.preventDefault();
@@ -56,6 +80,19 @@ export default function ProjectDetailPage() {
       setMemberMsg(err instanceof Error ? err.message : "Failed to add member");
     } finally {
       setMemberBusy(false);
+    }
+  }
+
+  async function handleSendMessage(e: FormEvent) {
+    e.preventDefault();
+    if (!messageBody.trim() || !projectId) return;
+    setMessageBusy(true);
+    try {
+      await dispatch(createProjectMessage({ projectId, content: messageBody.trim() })).unwrap();
+      setMessageBody("");
+      dispatch(fetchProjectMessages(projectId));
+    } finally {
+      setMessageBusy(false);
     }
   }
   if (initializing || !user) {
@@ -202,6 +239,51 @@ export default function ProjectDetailPage() {
             {/* Interactive Kanban Board */}
             <div className="pt-2">
               <TaskBoard projectId={projectId} isAdmin={user.role === "ADMIN"} />
+            </div>
+
+            <div className="glass-card p-6 space-y-4 bg-white border-slate-200">
+              <div className="flex items-center gap-2">
+                <MessageSquareIcon size={18} className="text-indigo-600" />
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Project Chat ({messages.length})
+                </h2>
+              </div>
+
+              <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
+                {messages.length === 0 ? (
+                  <p className="text-xs text-slate-400 italic">No messages yet. Start the conversation.</p>
+                ) : (
+                  messages.map((msg) => (
+                    <div key={msg.id} className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <Avatar name={msg.user?.name} email={msg.user?.email} size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-slate-900 truncate">{msg.user?.name || "Member"}</span>
+                          <span className="text-[11px] text-slate-400 shrink-0">
+                            {new Date(msg.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-slate-700 whitespace-pre-wrap">{msg.content}</p>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <form onSubmit={handleSendMessage} className="flex flex-col gap-3 sm:flex-row">
+                <input
+                  type="text"
+                  value={messageBody}
+                  onChange={(e) => setMessageBody(e.target.value)}
+                  placeholder="Write a message..."
+                  className="form-input text-xs flex-1"
+                  maxLength={5000}
+                  required
+                />
+                <button type="submit" disabled={messageBusy || !messageBody.trim()} className="btn btn-primary text-xs">
+                  {messageBusy ? "Sending..." : "Send"}
+                </button>
+              </form>
             </div>
           </>
         )}

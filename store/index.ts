@@ -4,6 +4,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { useDispatch, useSelector, type TypedUseSelectorHook } from "react-redux";
 import authReducer from "./slices/authSlice";
 import commentsReducer from "./slices/commentsSlice";
+import messagesReducer from "./slices/messagesSlice";
 import projectsReducer from "./slices/projectsSlice";
 import tasksReducer from "./slices/tasksSlice";
 import usersReducer from "./slices/usersSlice";
@@ -16,6 +17,7 @@ export const makeStore = () =>
       tasks: tasksReducer,
       users: usersReducer,
       comments: commentsReducer,
+      messages: messagesReducer,
     },
   });
 
