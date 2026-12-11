@@ -2,11 +2,12 @@
 
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { api } from "@/lib/api";
-import type { Project, ProjectWithProgress } from "@/lib/types";
+import type { Project, ProjectMember, ProjectWithProgress } from "@/lib/types";
 
 interface ProjectsState {
   dashboard: ProjectWithProgress[];
   current: ProjectWithProgress | null;
+  members: ProjectMember[];
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
 }
@@ -14,6 +15,7 @@ interface ProjectsState {
 const initialState: ProjectsState = {
   dashboard: [],
   current: null,
+  members: [],
   status: "idle",
   error: null,
 };
@@ -51,6 +53,23 @@ export const createProject = createAsyncThunk<
   return data.project;
 });
 
+//added redux asyncthunk an action for the missing add member to project feature
+export const addProjectMember = createAsyncThunk<void,{projectId:string ; userId:string}>("projects/addProjectMember",async ({projectId,userId})=>{
+  await api(`/projects/${projectId}/members`,{
+    method : "POST",
+    body:JSON.stringify({userId}),
+  })
+})
+
+export const fetchProjectMembers = createAsyncThunk<ProjectMember[], string>(
+  "projects/fetchProjectMembers",
+  async (projectId) => {
+    const data = await api<{ members: ProjectMember[] }>(`/projects/${projectId}/members`);
+    return data.members;
+  },
+);
+
+//so it can be use in page.tsx for projects to add member ^
 const projectsSlice = createSlice({
   name: "projects",
   initialState,
@@ -82,7 +101,11 @@ const projectsSlice = createSlice({
       .addCase(fetchProject.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.error.message ?? "[ REQUEST FAILED ]";
-      });
+      })
+      .addCase(fetchProjectMembers.fulfilled, (state, action) => {
+        state.members = action.payload;
+      })
+      .addCase(addProjectMember.fulfilled, () => {});
   },
 });
 

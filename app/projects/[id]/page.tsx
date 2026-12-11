@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/app-shell";
 import { SegmentedBar } from "@/components/segmented-bar";
 import { TaskBoard } from "@/components/task-board";
@@ -13,7 +13,8 @@ import {
 } from "@/components/icons";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { useRequireSession } from "@/store/hooks";
-import { fetchProject } from "@/store/slices/projectsSlice";
+import { addProjectMember, fetchProject, fetchProjectMembers } from "@/store/slices/projectsSlice";
+import { fetchUsers } from "@/store/slices/usersSlice";
 
 export default function ProjectDetailPage() {
   const dispatch = useAppDispatch();
@@ -23,12 +24,40 @@ export default function ProjectDetailPage() {
 
   const project = useAppSelector((state) => state.projects.current);
   const status = useAppSelector((state) => state.projects.status);
+  const projectMembers = useAppSelector((state) => state.projects.members);
+
+  const users = useAppSelector((s)=>s.users.active);
+
+  const[memberId,setMemberId] = useState("")
+  const[memberMsg,setMemberMsg] = useState<string | null>(null);
+  const [memberBusy,setMemberBusy] = useState(false);
 
   useEffect(() => {
     if (!user || !projectId) return;
     dispatch(fetchProject(projectId));
+    dispatch(fetchProjectMembers(projectId));
   }, [user, projectId, dispatch]);
 
+  useEffect(()=>{
+    if(user?.role === "ADMIN") dispatch(fetchUsers());
+  },[user,dispatch])
+
+  async function handleAddMember(e: FormEvent) {
+    e.preventDefault();
+    if (!memberId || !projectId) return;
+    setMemberBusy(true);
+    setMemberMsg(null);
+    try {
+      await dispatch(addProjectMember({ projectId, userId: memberId })).unwrap();
+      setMemberMsg("Member added");
+      setMemberId("");
+      dispatch(fetchProjectMembers(projectId));
+    } catch (err) {
+      setMemberMsg(err instanceof Error ? err.message : "Failed to add member");
+    } finally {
+      setMemberBusy(false);
+    }
+  }
   if (initializing || !user) {
     return (
       <AppShell>
@@ -129,6 +158,46 @@ export default function ProjectDetailPage() {
                 </div>
               </div>
             </div>
+
+            {user.role === "ADMIN" && project.createdBy === user.id && (
+              <div className="glass-card p-4 sm:p-5 bg-white border-slate-200 space-y-3">
+                <form onSubmit={handleAddMember} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                  <div className="flex-1">
+                    <label className="form-label">Add Project Member</label>
+                    <select
+                      value={memberId}
+                      onChange={(e) => setMemberId(e.target.value)}
+                      className="form-select text-xs"
+                    >
+                      <option value="">Select a user</option>
+                      {users.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.name} ({u.email})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <button type="submit" disabled={memberBusy || !memberId} className="btn btn-primary text-xs">
+                    {memberBusy ? "Adding..." : "Add Member"}
+                  </button>
+                </form>
+                {memberMsg && <p className="text-xs text-slate-600">{memberMsg}</p>}
+                <div>
+                  <p className="text-xs font-medium text-slate-700">Current members</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {projectMembers.length === 0 ? (
+                      <span className="text-[11px] text-slate-400">No members added yet.</span>
+                    ) : (
+                      projectMembers.map((m) => (
+                        <span key={m.id} className="rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-700">
+                          {m.user.name} ({m.user.email})
+                        </span>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Interactive Kanban Board */}
             <div className="pt-2">

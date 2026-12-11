@@ -468,6 +468,9 @@ export function TaskBoard({
                 </option>
               ))}
             </select>
+            <p className="mt-1 text-[11px] text-slate-400">
+              User must be added to project to see this task.
+            </p>
           </div>
 
           {formError && (

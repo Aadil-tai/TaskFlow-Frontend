@@ -33,6 +33,13 @@ export interface ProjectWithProgress extends Project {
   progress: ProjectProgress;
 }
 
+export interface ProjectMember {
+  id: string;
+  projectId: string;
+  userId: string;
+  user: User;
+}
+
 export interface Task {
   id: string;
   projectId: string;
